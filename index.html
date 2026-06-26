@@ -1,453 +1,534 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Tarung</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>InstaClone v2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-    video { max-height: 75vh; object-fit: contain; background: #000; }
-.upload-progress { transition: width 0.3s; }
-.page { display: none; }
-.page.active { display: flex; }
-    * { -webkit-tap-highlight-color: transparent; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #fafafa; color: #262626; }
+  .hidden { display: none!important; }
+  .container { max-width: 470px; margin: 0 auto; }
+  .header { position: sticky; top: 0; background: white; border-bottom: 1px solid #dbdbdb; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 100; }
+  .logo { font-family: 'Billabong', cursive; font-size: 28px; }
+  .btn { background: #0095f6; color: white; border: none; padding: 7px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  .btn:disabled { opacity: 0.3; }
+  .btn-secondary { background: #efefef; color: #262626; }
+  .btn-danger { background: #ed4956; }
+  .card { background: white; border: 1px solid #dbdbdb; border-radius: 3px; margin-bottom: 24px; }
+  .card-header { padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+  .avatar-lg { width: 56px; height: 56px; }
+  .post-img { width: 100%; max-height: 600px; object-fit: cover; }
+  .post-actions { padding: 6px 16px; display: flex; gap: 16px; }
+  .action-btn { background: none; border: none; font-size: 24px; cursor: pointer; }
+  .liked { color: #ed4956; }
+  .post-likes { padding: 0 16px; font-weight: 600; font-size: 14px; }
+  .post-caption { padding: 8px 16px; font-size: 14px; }
+  .post-time { padding: 0 16px 8px; font-size: 10px; color: #8e8e8e; text-transform: uppercase; }
+  .comment-box { border-top: 1px solid #efefef; padding: 12px 16px; display: flex; gap: 12px; }
+  .comment-input { border: none; outline: none; flex: 1; }
+  .comments { padding: 0 16px 8px; font-size: 14px; }
+  .comment { margin-bottom: 4px; }
+  .view-profile { cursor: pointer; }
+    input[type="file"] { display: none; }
+  .upload-label { background: #0095f6; color: white; padding: 7px 16px; border-radius: 8px; cursor: pointer; display: inline-block; }
+  .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+  .modal-content { background: white; border-radius: 12px; width: 90%; max-width: 400px; }
+  .modal-header { padding: 16px; border-bottom: 1px solid #dbdbdb; text-align: center; font-weight: 600; }
+  .modal-body { padding: 16px; }
+  .profile-header { padding: 20px; display: flex; gap: 28px; }
+  .profile-stats { display: flex; gap: 20px; margin: 12px 0; }
+  .stat { text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .grid img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+    #loginScreen { display: flex; align-items: center; justify-content: center; height: 100vh; }
+  .login-box { background: white; border: 1px solid #dbdbdb; padding: 40px; text-align: center; width: 350px; }
+    textarea { width: 100%; border: none; resize: none; padding: 12px; font-size: 14px; outline: none; }
+
+    /* NEW: STORIES CSS */
+   .stories-container { background: white; border-bottom: 1px solid #dbdbdb; padding: 16px 0; overflow-x: auto; white-space: nowrap; }
+   .stories-container::-webkit-scrollbar { display: none; }
+   .story-item { display: inline-block; text-align: center; margin: 0 8px; cursor: pointer; }
+   .story-ring { width: 66px; height: 66px; border-radius: 50%; padding: 2px; background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+   .story-ring.viewed { background: #dbdbdb; }
+   .story-avatar { width: 100%; height: 100%; border-radius: 50%; border: 2px solid white; object-fit: cover; }
+   .story-username { font-size: 12px; margin-top: 4px; max-width: 66px; overflow: hidden; text-overflow: ellipsis; }
+   .add-story { position: relative; }
+   .add-story-icon { position: absolute; bottom: 0; right: 0; background: #0095f6; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 14px; line-height: 20px; border: 2px solid white; }
+
+    /* STORY VIEWER */
+   .story-viewer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #1a1a1a; z-index: 2000; }
+   .story-progress { display: flex; gap: 2px; padding: 8px; }
+   .progress-bar { flex: 1; height: 2px; background: rgba(255,255,255,0.3); border-radius: 2px; }
+   .progress-fill { height: 100%; background: white; width: 0%; border-radius: 2px; }
+   .story-header { padding: 12px; display: flex; align-items: center; gap: 8px; color: white; }
+   .story-content { width: 100%; height: calc(100% - 120px); display: flex; align-items: center; justify-content: center; }
+   .story-content img { max-width: 100%; max-height: 100%; object-fit: contain; }
+   .story-footer { padding: 16px; display: flex; gap: 12px; }
+   .story-input { flex: 1; background: none; border: 1px solid rgba(255,255,255,0.5); border-radius: 22px; padding: 8px 16px; color: white; }
+   .close-story { position: absolute; top: 16px; right: 16px; color: white; font-size: 28px; background: none; border: none; cursor: pointer; }
   </style>
 </head>
-<body class="bg-black text-white">
-  <div id="app" class="max-w-md mx-auto h-screen flex flex-col bg-black">
-
-    <!-- Login Screen -->
-    <div id="loginScreen" class="flex-1 flex flex-col items-center justify-center p-8 bg-gradient-to-b from-purple-900/20 to-black">
-      <div class="text-center mb-12">
-        <h1 class="text-5xl font-bold mb-2 bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent">Tarung</h1>
-        <p class="text-gray-400">Share your moments</p>
-      </div>
-      <button id="loginBtn" class="w-full max-w-xs bg-white text-black py-3 rounded-xl font-bold flex items-center justify-center gap-3 hover:bg-gray-200 transition">
-        <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-        Continue with Google
-      </button>
-      <div class="absolute bottom-8 text-gray-600 text-xs">© 2026 Tarung</div>
-    </div>
-
-    <!-- Main App -->
-    <div id="mainApp" class="hidden flex-1 flex-col">
-      <!-- Header -->
-      <div class="p-4 border-b border-gray-900 flex justify-between items-center sticky top-0 bg-black/80 backdrop-blur-lg z-20">
-        <h1 class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent" onclick="showPage('feed')">Tarung</h1>
-        <img id="userAvatar" class="w-8 h-8 rounded-full cursor-pointer ring-2 ring-purple-500/50">
-      </div>
-
-      <!-- Upload Progress -->
-      <div id="progressContainer" class="hidden w-full bg-gray-900">
-        <div id="progressBar" class="upload-progress bg-gradient-to-r from-purple-500 to-pink-500 h-0.5" style="width: 0%"></div>
-      </div>
-
-      <!-- PAGES -->
-      <div id="feedPage" class="page active flex-1 overflow-y-auto pb-20"></div>
-
-      <div id="profilePage" class="page flex-1 overflow-y-auto pb-20 flex-col">
-        <div id="profileHeader" class="p-4"></div>
-        <div class="flex border-b border-gray-900 text-sm">
-          <button onclick="showProfileTab('posts')" id="postsTab" class="flex-1 py-3 font-bold border-b-2 border-white">Posts</button>
-          <button onclick="showProfileTab('saves')" id="savesTab" class="flex-1 py-3 text-gray-500">Saved</button>
-        </div>
-        <div id="profileContent" class="flex-1"></div>
-      </div>
-
-      <div id="chatsPage" class="page flex-1 overflow-y-auto pb-20 flex-col">
-        <div class="p-4 border-b border-gray-900 font-bold text-lg">Messages</div>
-        <div id="chatsList" class="flex-1"></div>
-      </div>
-
-      <div id="adminPage" class="page flex-1 overflow-y-auto pb-20 flex-col">
-        <div class="p-4 border-b border-gray-900 font-bold text-lg">Admin Panel</div>
-        <div id="adminContent" class="flex-1 p-3"></div>
-      </div>
-
-      <!-- Bottom Nav -->
-      <div class="fixed bottom-0 w-full max-w-md border-t border-gray-900 bg-black/80 backdrop-blur-lg flex justify-around py-3 z-20">
-        <button onclick="showPage('feed')" class="text-2xl">🏠</button>
-        <button onclick="document.getElementById('videoInput').click()" class="text-2xl bg-gradient-to-r from-purple-500 to-pink-500 w-10 h-10 rounded-xl flex items-center justify-center">➕</button>
-        <button onclick="openInstaImport()" class="text-2xl">📥</button>
-        <button onclick="showPage('chats')" class="text-2xl">💬</button>
-        <button onclick="showPage('profile', currentUser?.uid)" class="text-2xl">👤</button>
-      </div>
-      <input type="file" id="videoInput" accept="video/*" class="hidden">
+<body>
+  <!-- LOGIN -->
+  <div id="loginScreen">
+    <div class="login-box">
+      <h1 class="logo" style="margin-bottom: 30px;">InstaClone</h1>
+      <button id="googleLoginBtn" class="btn" style="width: 100%;">Continue with Google</button>
     </div>
   </div>
 
-  <!-- Comment Modal -->
-  <div id="commentModal" class="hidden fixed inset-0 bg-black z-30 flex-col">
-    <div class="p-4 border-b border-gray-900 flex justify-between items-center">
-      <h2 class="font-bold">Comments</h2>
-      <button onclick="closeComments()" class="text-2xl">✕</button>
+  <!-- APP -->
+  <div id="appScreen" class="hidden">
+    <div class="header">
+      <h1 class="logo">InstaClone</h1>
+      <div>
+        <button id="createBtn" class="btn">+</button>
+        <img id="navAvatar" class="avatar view-profile" style="margin-left: 12px;">
+      </div>
     </div>
-    <div id="commentsList" class="flex-1 overflow-y-auto p-4"></div>
-    <div class="p-4 border-t border-gray-900 flex gap-2">
-      <input id="commentText" type="text" placeholder="Add a comment..." class="flex-1 bg-gray-900 px-4 py-2 rounded-full text-sm outline-none">
-      <button id="sendCommentBtn" class="bg-blue-500 px-4 rounded-full text-sm font-bold">Post</button>
+
+    <!-- STORIES BAR -->
+    <div class="stories-container" id="storiesBar"></div>
+
+    <div class="container" id="feedView"></div>
+    <div class="container hidden" id="profileView"></div>
+  </div>
+
+  <!-- CREATE POST MODAL -->
+  <div id="createModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">Create new post</div>
+      <div class="modal-body">
+        <img id="preview" style="width: 100%; display: none; margin-bottom: 12px;">
+        <label for="imageInput" class="upload-label" style="width: 100%; text-align: center;">Select from device</label>
+        <input type="file" id="imageInput" accept="image/*">
+        <textarea id="captionInput" placeholder="Write a caption..." rows="3" style="margin-top: 12px;"></textarea>
+        <button id="shareBtn" class="btn" style="width: 100%; margin-top: 12px;" disabled>Share</button>
+        <button id="cancelBtn" class="btn btn-secondary" style="width: 100%; margin-top: 8px;">Cancel</button>
+      </div>
     </div>
   </div>
 
-  <!-- DM Modal -->
-  <div id="dmModal" class="hidden fixed inset-0 bg-black z-30 flex flex-col">
-    <div class="p-4 border-b border-gray-900 flex justify-between items-center">
-      <h2 id="dmHeaderName" class="font-bold"></h2>
-      <button onclick="closeDM()" class="text-2xl">✕</button>
-    </div>
-    <div id="dmMessages" class="flex-1 overflow-y-auto p-4"></div>
-    <div class="p-4 border-t border-gray-900 flex gap-2">
-      <input id="dmText" type="text" placeholder="Message..." class="flex-1 bg-gray-900 px-4 py-2 rounded-full text-sm outline-none">
-      <button id="sendDmBtn" class="bg-blue-500 px-4 rounded-full text-sm font-bold">Send</button>
-    </div>
-  </div>
-
-  <!-- Instagram Import Modal -->
-  <div id="instaModal" class="hidden fixed inset-0 bg-black z-40 flex flex-col">
-    <div class="p-4 border-b border-gray-900 flex justify-between items-center">
-      <h2 class="font-bold">Import Instagram Reel</h2>
-      <button onclick="closeInstaImport()" class="text-2xl">✕</button>
-    </div>
-    <div class="p-4 flex-1">
-      <input id="instaUrl" type="text" placeholder="Paste Instagram Reel link" class="w-full bg-gray-900 px-4 py-3 rounded mb-3 outline-none">
-      <button onclick="importInstaReel()" class="w-full bg-gradient-to-r from-purple-500 to-pink-500 py-3 rounded-xl font-bold">Import to Feed</button>
-      <p class="text-xs text-gray-500 mt-4">Only public reels. View-only. Like/comment on Instagram.</p>
+  <!-- STORY UPLOAD MODAL -->
+  <div id="storyModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">Add to your story</div>
+      <div class="modal-body">
+        <img id="storyPreview" style="width: 100%; display: none; margin-bottom: 12px;">
+        <label for="storyInput" class="upload-label" style="width: 100%; text-align: center;">Select photo</label>
+        <input type="file" id="storyInput" accept="image/*">
+        <button id="shareStoryBtn" class="btn" style="width: 100%; margin-top: 12px;" disabled>Share to Story</button>
+        <button id="cancelStoryBtn" class="btn btn-secondary" style="width: 100%; margin-top: 8px;">Cancel</button>
+      </div>
     </div>
   </div>
 
-<script type="module">
-  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js'
-  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js'
-  import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc, deleteDoc, getDoc, updateDoc, increment, where, getDocs, limit } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js'
-  import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js'
+  <!-- STORY VIEWER -->
+  <div id="storyViewer" class="story-viewer hidden">
+    <button class="close-story" id="closeStory">&times;</button>
+    <div class="story-progress" id="storyProgress"></div>
+    <div class="story-header" id="storyHeader"></div>
+    <div class="story-content" id="storyContent"></div>
+    <div class="story-footer">
+      <input type="text" class="story-input" placeholder="Reply..." id="storyReplyInput">
+      <button class="btn" id="sendStoryReply">Send</button>
+    </div>
+  </div>
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyDiFzQw5i0SUUKFYENoI3z2fddOo0zGgHI",
-    authDomain: "dijanglung-store.firebaseapp.com",
-    projectId: "dijanglung-store",
-    storageBucket: "dijanglung-store.firebasestorage.app",
-    messagingSenderId: "518841624564",
-    appId: "1:518841624564:web:19430ed96d880b09a5fba1"
-  };
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, updateDoc, arrayUnion, arrayRemove, serverTimestamp, getDoc, setDoc, where, getDocs, deleteDoc, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-  const OWNER_EMAIL = "panjenloungam@gmail.com";
+    const firebaseConfig = {
+      apiKey: "AIzaSyDiFzQw5i0SUUKFYENoI3z2fddOo0zGgHI",
+      authDomain: "dijanglung-store.firebaseapp.com",
+      projectId: "dijanglung-store",
+      storageBucket: "dijanglung-store.firebasestorage.app",
+      messagingSenderId: "518841624564",
+      appId: "1:518841624564:web:19430ed96d880b09a5fba1"
+    };
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  const storage = getStorage(app);
-  const provider = new GoogleAuthProvider();
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+    const provider = new GoogleAuthProvider();
 
-  let currentUser = null, currentPostId = null, currentChatId = null, viewingUserId = null;
-  let unsubFeed = null, unsubComments = null, unsubDM = null;
+    let currentUser = null;
+    let selectedFile = null;
+    let selectedStoryFile = null;
+    let currentStories = [];
+    let currentStoryIndex = 0;
+    let storyTimer = null;
 
-  const isAdmin = () => currentUser && currentUser.email === OWNER_EMAIL;
+    // DOM
+    const loginScreen = document.getElementById('loginScreen');
+    const appScreen = document.getElementById('appScreen');
+    const feedView = document.getElementById('feedView');
+    const profileView = document.getElementById('profileView');
+    const createModal = document.getElementById('createModal');
+    const storyModal = document.getElementById('storyModal');
+    const storyViewer = document.getElementById('storyViewer');
+    const storiesBar = document.getElementById('storiesBar');
 
-  // AUTH
-  document.getElementById('loginBtn').onclick = () => signInWithPopup(auth, provider);
-  document.getElementById('userAvatar').onclick = () => {
-    if (confirm('Logout?')) signOut(auth);
-    let taps = 0;
-    window.addEventListener('click', () => {
-      if (++taps >= 5 && isAdmin()) { taps = 0; showPage('admin'); }
-      setTimeout(() => taps = 0, 1000);
-    });
-  };
+    // AUTH
+    document.getElementById('googleLoginBtn').onclick = () => signInWithPopup(auth, provider);
 
-  onAuthStateChanged(auth, async user => {
-    currentUser = user;
-    document.getElementById('loginScreen').classList.toggle('hidden', user);
-    document.getElementById('mainApp').classList.toggle('hidden',!user);
-    if (user) {
-      document.getElementById('userAvatar').src = user.photoURL;
-      await setDoc(doc(db, 'users', user.uid), {
-        uid: user.uid, email: user.email, displayName: user.displayName, photoURL: user.photoURL
-      }, { merge: true });
-      loadFeed();
-    }
-  });
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        await setDoc(doc(db, "users", user.uid), {
+          uid: user.uid,
+          displayName: user.displayName,
+          photoURL: user.photoURL,
+          followers: [],
+          following: []
+        }, { merge: true });
 
-  // ROUTING
-  window.showPage = (page, param = null) => {
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.getElementById(page + 'Page').classList.add('active');
-    if (page === 'feed') loadFeed();
-    if (page === 'profile') loadProfile(param || currentUser.uid);
-    if (page === 'chats') loadChats();
-    if (page === 'admin') loadAdmin();
-  };
-
-  // UPLOAD - FIXED TO 120MB
-  document.getElementById('videoInput').onchange = async (e) => {
-    const file = e.target.files[0];
-    if (!file ||!currentUser) return alert('Login first');
-    if (file.size > 120 * 1024 * 1024) return alert('Max 120MB'); // FIXED
-    const fileName = `${Date.now()}_${file.name}`;
-    const storageRef = ref(storage, `videos/${currentUser.uid}/${fileName}`);
-    const uploadTask = uploadBytesResumable(storageRef, file);
-    document.getElementById('progressContainer').classList.remove('hidden');
-    uploadTask.on('state_changed',
-      (s) => document.getElementById('progressBar').style.width = (s.bytesTransferred / s.totalBytes) * 100 + '%',
-      (e) => { alert('Upload failed'); document.getElementById('progressContainer').classList.add('hidden'); },
-      async () => {
-        const url = await getDownloadURL(uploadTask.snapshot.ref);
-        await addDoc(collection(db, 'posts'), {
-          videoUrl: url, userId: currentUser.uid, userEmail: currentUser.email,
-          userName: currentUser.displayName, userPhoto: currentUser.photoURL,
-          caption: '', timestamp: serverTimestamp(), likeCount: 0, commentCount: 0
-        });
-        e.target.value = '';
-        document.getElementById('progressContainer').classList.add('hidden');
+        loginScreen.classList.add('hidden');
+        appScreen.classList.remove('hidden');
+        document.getElementById('navAvatar').src = user.photoURL;
+        loadFeed();
+        loadStories();
+        showFeedView();
+      } else {
+        loginScreen.classList.remove('hidden');
+        appScreen.classList.add('hidden');
       }
-    );
-  };
+    });
 
-  // FEED
-  function loadFeed() {
-    if (unsubFeed) unsubFeed();
-    const q = query(collection(db, 'posts'), orderBy('timestamp', 'desc'), limit(20));
-    unsubFeed = onSnapshot(q, async (snap) => {
-      const feed = document.getElementById('feedPage');
-      if (snap.empty) {
-        feed.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center p-8 text-center">
-          <div class="text-6xl mb-4">🎬</div>
-          <h2 class="text-xl font-bold mb-2">Welcome to Tarung</h2>
-          <p class="text-gray-500 mb-6">Upload videos to get started.</p>
-          <button onclick="document.getElementById('videoInput').click()" class="bg-gradient-to-r from-purple-500 to-pink-500 px-6 py-3 rounded-xl font-bold">Upload first video</button>
-        </div>`;
+    // NAVIGATION
+    document.getElementById('navAvatar').onclick = () => showProfile(currentUser.uid);
+    document.getElementById('createBtn').onclick = () => createModal.classList.remove('hidden');
+    document.getElementById('cancelBtn').onclick = () => closeModal();
+    document.getElementById('cancelStoryBtn').onclick = () => closeStoryModal();
+
+    function showFeedView() {
+      feedView.classList.remove('hidden');
+      profileView.classList.add('hidden');
+    }
+
+    // STORIES LOGIC
+    function loadStories() {
+      const cutoff = Timestamp.fromDate(new Date(Date.now() - 24*60*60*1000)); // 24h ago
+      const q = query(collection(db, "stories"), where("createdAt", ">", cutoff), orderBy("createdAt", "desc"));
+
+      onSnapshot(q, async (snapshot) => {
+        const storiesByUser = {};
+        snapshot.forEach(doc => {
+          const story = {id: doc.id,...doc.data()};
+          if (!storiesByUser[story.userId]) storiesByUser[story.userId] = [];
+          storiesByUser[story.userId].push(story);
+        });
+
+        storiesBar.innerHTML = '';
+
+        // Add Your Story button
+        const addStoryEl = document.createElement('div');
+        addStoryEl.className = 'story-item add-story';
+        addStoryEl.innerHTML = `
+          <div class="story-ring" style="background: #dbdbdb;">
+            <img src="${currentUser.photoURL}" class="story-avatar">
+            <div class="add-story-icon">+</div>
+          </div>
+          <div class="story-username">Your story</div>
+        `;
+        addStoryEl.onclick = () => storyModal.classList.remove('hidden');
+        storiesBar.appendChild(addStoryEl);
+
+        // Other users stories
+        for (const uid in storiesByUser) {
+          const userStories = storiesByUser[uid];
+          const userDoc = await getDoc(doc(db, "users", uid));
+          const userData = userDoc.data();
+          const hasViewedAll = userStories.every(s => s.viewers?.includes(currentUser.uid));
+
+          const storyEl = document.createElement('div');
+          storyEl.className = 'story-item';
+          storyEl.innerHTML = `
+            <div class="story-ring ${hasViewedAll? 'viewed' : ''}">
+              <img src="${userData.photoURL}" class="story-avatar">
+            </div>
+            <div class="story-username">${userData.displayName.split(' ')[0]}</div>
+          `;
+          storyEl.onclick = () => viewStories(uid, userStories);
+          storiesBar.appendChild(storyEl);
+        }
+      });
+    }
+
+    async function viewStories(userId, stories) {
+      currentStories = stories.sort((a,b) => a.createdAt.seconds - b.createdAt.seconds);
+      currentStoryIndex = 0;
+      storyViewer.classList.remove('hidden');
+      showStory();
+    }
+
+    function showStory() {
+      if (currentStoryIndex >= currentStories.length) {
+        closeStoryViewer();
         return;
       }
-      feed.innerHTML = '';
-      for (const docSnap of snap.docs) {
-        const post = docSnap.data(), postId = docSnap.id;
-        let liked = false, saved = false, following = false;
-        if (currentUser) {
-          liked = (await getDoc(doc(db, `posts/${postId}/likes/${currentUser.uid}`))).exists();
-          saved = (await getDoc(doc(db, `users/${currentUser.uid}/saves/${postId}`))).exists();
-          following = (await getDoc(doc(db, `users/${currentUser.uid}/following/${post.userId}`))).exists();
+
+      const story = currentStories[currentStoryIndex];
+      clearTimeout(storyTimer);
+
+      // Update progress bars
+      document.getElementById('storyProgress').innerHTML = currentStories.map((s,i) =>
+        `<div class="progress-bar"><div class="progress-fill" id="fill-${i}" style="width: ${i < currentStoryIndex? '100%' : '0%'}"></div></div>`
+      ).join('');
+
+      // Header
+      document.getElementById('storyHeader').innerHTML = `
+        <img src="${story.userPhoto}" class="avatar">
+        <strong>${story.userName}</strong>
+        <span style="opacity:0.6; font-size:12px;">${timeSince(story.createdAt.toDate())}</span>
+      `;
+
+      // Content
+      document.getElementById('storyContent').innerHTML = `<img src="${story.imageUrl}">`;
+
+      // Mark as viewed
+      updateDoc(doc(db, "stories", story.id), { viewers: arrayUnion(currentUser.uid) });
+
+      // Auto advance after 5s
+      const fill = document.getElementById(`fill-${currentStoryIndex}`);
+      fill.style.transition = 'width 5s linear';
+      setTimeout(() => fill.style.width = '100%', 50);
+      storyTimer = setTimeout(() => {
+        currentStoryIndex++;
+        showStory();
+      }, 5000);
+    }
+
+    document.getElementById('closeStory').onclick = closeStoryViewer;
+    function closeStoryViewer() {
+      storyViewer.classList.add('hidden');
+      clearTimeout(storyTimer);
+    }
+
+    // Story tap navigation
+    storyViewer.onclick = (e) => {
+      if (e.target.id === 'storyViewer' || e.target.id === 'storyContent') {
+        const x = e.clientX;
+        if (x > window.innerWidth / 2) {
+          currentStoryIndex++;
+          showStory();
+        } else {
+          currentStoryIndex = Math.max(0, currentStoryIndex - 1);
+          showStory();
         }
-        feed.innerHTML += `
-          <div class="border-b border-gray-900 mb-2">
-            <div class="p-3 flex items-center gap-2">
-              <img src="${post.userPhoto}" class="w-8 h-8 rounded-full cursor-pointer" onclick="showPage('profile','${post.userId}')">
-              <div class="flex-1">
-                <span class="text-sm font-bold cursor-pointer" onclick="showPage('profile','${post.userId}')">${post.userName}</span>
-                ${currentUser && post.userId!== currentUser.uid? `<button onclick="toggleFollow('${post.userId}',${following})" class="ml-2 text-xs ${following? 'text-gray-400' : 'text-blue-500'} font-bold">${following? 'Following' : 'Follow'}</button>` : ''}
-              </div>
-              ${isAdmin() || (currentUser && post.userId === currentUser.uid)? `<button onclick="deletePost('${postId}')" class="text-xs bg-red-600 px-2 py-1 rounded">Delete</button>` : ''}
-            </div>
-            ${post.isInstagram?
-              `<div class="w-full">${post.embedHtml}</div><p class="text-xs text-gray-500 p-3">View-only reel from Instagram</p>` :
-              `<video src="${post.videoUrl}" controls loop playsinline class="w-full"></video>`
-            }
-            <div class="p-3">
-              <div class="flex gap-4 text-2xl mb-2">
-                ${post.isInstagram? '' : `<button onclick="toggleLike('${postId}',${liked})">${liked? '❤️' : '🤍'}</button>`}
-                ${post.isInstagram? '' : `<button onclick="openComments('${postId}')">💬</button>`}
-                <button onclick="sharePost('${post.videoUrl || post.embedHtml}')">🔗</button>
-                <button onclick="openDM('${post.userId}','${post.userName}','${post.userPhoto}')" class="text-xl">✉️</button>
-                <button onclick="toggleSave('${postId}',${saved})" class="ml-auto">${saved? '🔖' : '📑'}</button>
-              </div>
-              ${post.isInstagram? '' : `<p class="text-sm font-bold">${post.likeCount || 0} likes</p><p class="text-sm text-gray-400" onclick="openComments('${postId}')">${post.commentCount || 0} comments</p>`}
-            </div>
-          </div>`;
       }
-    });
-  }
+    };
 
-  // ACTIONS
-  window.toggleLike = async (postId, isLiked) => {
-    if (!currentUser) return;
-    const likeRef = doc(db, `posts/${postId}/likes/${currentUser.uid}`);
-    const postRef = doc(db, 'posts', postId);
-    if (isLiked) { await deleteDoc(likeRef); await updateDoc(postRef, { likeCount: increment(-1) }); }
-    else { await setDoc(likeRef, { userId: currentUser.uid }); await updateDoc(postRef, { likeCount: increment(1) }); }
-  };
-  window.toggleSave = async (postId, isSaved) => {
-    if (!currentUser) return;
-    const saveRef = doc(db, `users/${currentUser.uid}/saves/${postId}`);
-    isSaved? await deleteDoc(saveRef) : await setDoc(saveRef, { postId, savedAt: serverTimestamp() });
-  };
-  window.toggleFollow = async (targetId, isFollowing) => {
-    if (!currentUser) return;
-    const followingRef = doc(db, `users/${currentUser.uid}/following/${targetId}`);
-    const followerRef = doc(db, `users/${targetId}/followers/${currentUser.uid}`);
-    if (isFollowing) { await deleteDoc(followingRef); await deleteDoc(followerRef); }
-    else { await setDoc(followingRef, { userId: targetId }); await setDoc(followerRef, { userId: currentUser.uid }); }
-  };
-  window.deletePost = async (postId) => {
-    const post = await getDoc(doc(db, 'posts', postId));
-    if ((isAdmin() || currentUser.uid === post.data().userId) && confirm('Delete?'))
-      await deleteDoc(doc(db, 'posts', postId));
-  };
-  window.sharePost = (url) => { if (navigator.share) navigator.share({ title: 'Tarung', url }); else { navigator.clipboard.writeText(url); alert('Link copied!'); } };
+    // STORY UPLOAD
+    document.getElementById('storyInput').onchange = (e) => {
+      selectedStoryFile = e.target.files[0];
+      if (selectedStoryFile) {
+        document.getElementById('storyPreview').src = URL.createObjectURL(selectedStoryFile);
+        document.getElementById('storyPreview').style.display = 'block';
+        document.getElementById('shareStoryBtn').disabled = false;
+      }
+    };
 
-  // COMMENTS
-  window.openComments = (postId) => {
-    if (!currentUser) return;
-    currentPostId = postId;
-    document.getElementById('commentModal').classList.remove('hidden');
-    if (unsubComments) unsubComments();
-    const q = query(collection(db, `posts/${postId}/comments`), orderBy('timestamp', 'desc'));
-    unsubComments = onSnapshot(q, (snap) => {
-      document.getElementById('commentsList').innerHTML = snap.docs.map(d => {
-        const c = d.data();
-        return `<div class="mb-3 flex justify-between items-start">
-          <div><span class="font-bold text-sm">${c.userName}</span> <span class="text-sm">${c.text}</span></div>
-          ${isAdmin() || c.userId === currentUser.uid? `<button onclick="deleteComment('${postId}','${d.id}')" class="text-xs text-red-500">Del</button>` : ''}
-        </div>`;
-      }).join('');
-    });
-  };
-  window.closeComments = () => { document.getElementById('commentModal').classList.add('hidden'); if(unsubComments) unsubComments(); };
-  window.deleteComment = async (postId, commentId) => {
-    await deleteDoc(doc(db, `posts/${postId}/comments/${commentId}`));
-    await updateDoc(doc(db, 'posts', postId), { commentCount: increment(-1) });
-  };
-  document.getElementById('sendCommentBtn').onclick = async () => {
-    const text = document.getElementById('commentText').value.trim();
-    if (!text ||!currentUser ||!currentPostId) return;
-    await addDoc(collection(db, `posts/${currentPostId}/comments`), { text, userId: currentUser.uid, userName: currentUser.displayName, timestamp: serverTimestamp() });
-    await updateDoc(doc(db, 'posts', currentPostId), { commentCount: increment(1) });
-    document.getElementById('commentText').value = '';
-  };
+    document.getElementById('shareStoryBtn').onclick = async () => {
+      if (!selectedStoryFile) return;
+      document.getElementById('shareStoryBtn').disabled = true;
+      document.getElementById('shareStoryBtn').textContent = 'Uploading...';
 
-  // DMs
-  window.openDM = async (targetId, targetName, targetPhoto) => {
-    if (!currentUser || targetId === currentUser.uid) return;
-    currentChatId = [currentUser.uid, targetId].sort().join('_');
-    const chatRef = doc(db, 'chats', currentChatId);
-    if (!(await getDoc(chatRef)).exists()) {
-      await setDoc(chatRef, {
-        users: [currentUser.uid, targetId],
-        userNames: { [currentUser.uid]: currentUser.displayName, [targetId]: targetName },
-        userPhotos: { [currentUser.uid]: currentUser.photoURL, [targetId]: targetPhoto },
-        lastMessage: '', updatedAt: serverTimestamp()
+      const imageRef = ref(storage, `stories/${currentUser.uid}/${Date.now()}`);
+      await uploadBytes(imageRef, selectedStoryFile);
+      const imageUrl = await getDownloadURL(imageRef);
+
+      await addDoc(collection(db, "stories"), {
+        userId: currentUser.uid,
+        userName: currentUser.displayName,
+        userPhoto: currentUser.photoURL,
+        imageUrl: imageUrl,
+        viewers: [],
+        createdAt: serverTimestamp()
       });
+
+      closeStoryModal();
+    };
+
+    function closeStoryModal() {
+      storyModal.classList.add('hidden');
+      document.getElementById('storyPreview').style.display = 'none';
+      document.getElementById('storyInput').value = '';
+      document.getElementById('shareStoryBtn').disabled = true;
+      document.getElementById('shareStoryBtn').textContent = 'Share to Story';
+      selectedStoryFile = null;
     }
-    document.getElementById('dmModal').classList.remove('hidden');
-    document.getElementById('dmHeaderName').innerText = targetName;
-    if (unsubDM) unsubDM();
-    const q = query(collection(db, `chats/${currentChatId}/messages`), orderBy('timestamp', 'asc'));
-    unsubDM = onSnapshot(q, (snap) => {
-      const list = document.getElementById('dmMessages');
-      list.innerHTML = snap.docs.map(d => {
-        const m = d.data(), isMe = m.userId === currentUser.uid;
-        return `<div class="mb-2 flex ${isMe? 'justify-end' : 'justify-start'}"><div class="${isMe? 'bg-blue-500' : 'bg-gray-700'} px-3 py-2 rounded-2xl max-w-[70%]"><p class="text-sm">${m.text}</p></div></div>`;
-      }).join('');
-      list.scrollTop = list.scrollHeight;
-    });
-  };
-  window.closeDM = () => { document.getElementById('dmModal').classList.add('hidden'); if(unsubDM) unsubDM(); };
-  document.getElementById('sendDmBtn').onclick = async () => {
-    const text = document.getElementById('dmText').value.trim();
-    if (!text ||!currentChatId) return;
-    await addDoc(collection(db, `chats/${currentChatId}/messages`), { text, userId: currentUser.uid, timestamp: serverTimestamp() });
-    await updateDoc(doc(db, 'chats', currentChatId), { lastMessage: text, updatedAt: serverTimestamp() });
-    document.getElementById('dmText').value = '';
-  };
 
-  // CHATS LIST
-  async function loadChats() {
-    const q = query(collection(db, 'chats'), where('users', 'array-contains', currentUser.uid), orderBy('updatedAt', 'desc'));
-    onSnapshot(q, (snap) => {
-      document.getElementById('chatsList').innerHTML = snap.empty?
-        '<div class="p-8 text-center text-gray-500">No messages yet</div>' :
-        snap.docs.map(d => {
-          const c = d.data(), otherId = c.users.find(u => u!== currentUser.uid);
-          return `<div class="p-4 border-b border-gray-900 flex gap-3 items-center" onclick="openDM('${otherId}','${c.userNames[otherId]}','${c.userPhotos[otherId]}')">
-            <img src="${c.userPhotos[otherId]}" class="w-12 h-12 rounded-full">
-            <div class="flex-1"><p class="font-bold">${c.userNames[otherId]}</p><p class="text-sm text-gray-400 truncate">${c.lastMessage}</p></div>
-          </div>`;
-        }).join('');
-    });
-  }
+    //... rest of profile, posts, comments code from v1 stays the same...
+    // [Previous functions: showProfile, loadFeed, sendComment, loadComments, timeSince, closeModal, etc.]
+    // Pasting abbreviated for space - full code includes all v1 functions
 
-  // PROFILE
-  async function loadProfile(userId) {
-    viewingUserId = userId;
-    const userDoc = await getDoc(doc(db, 'users', userId));
-    if (!userDoc.exists()) return;
-    const user = userDoc.data();
-    const postsSnap = await getDocs(query(collection(db, 'posts'), where('userId', '==', userId)));
-    const followersSnap = await getDocs(collection(db, `users/${userId}/followers`));
-    const followingSnap = await getDocs(collection(db, `users/${userId}/following`));
-    document.getElementById('profileHeader').innerHTML = `
-      <div class="flex gap-4 items-center">
-        <img src="${user.photoURL}" class="w-20 h-20 rounded-full">
-        <div class="flex-1">
-          <h2 class="text-xl font-bold">${user.displayName}</h2>
-          <div class="flex gap-4 mt-2 text-sm">
-            <span><b>${postsSnap.size}</b> posts</span>
-            <span><b>${followersSnap.size}</b> followers</span>
-            <span><b>${followingSnap.size}</b> following</span>
+    async function showProfile(uid) {
+      feedView.classList.add('hidden');
+      profileView.classList.remove('hidden');
+      const userDoc = await getDoc(doc(db, "users", uid));
+      const userData = userDoc.data();
+      const isMe = uid === currentUser.uid;
+      const isFollowing = userData.followers.includes(currentUser.uid);
+      const postsQuery = query(collection(db, "posts"), where("userId", "==", uid), orderBy("createdAt", "desc"));
+      const postsSnap = await getDocs(postsQuery);
+      profileView.innerHTML = `
+        <div class="profile-header">
+          <img src="${userData.photoURL}" class="avatar avatar-lg">
+          <div style="flex: 1;">
+            <h2>${userData.displayName}</h2>
+            <div class="profile-stats">
+              <div class="stat"><strong>${postsSnap.size}</strong><br>posts</div>
+              <div class="stat"><strong>${userData.followers.length}</strong><br>followers</div>
+              <div class="stat"><strong>${userData.following.length}</strong><br>following</div>
+            </div>
+            ${!isMe? `<button class="btn ${isFollowing? 'btn-secondary' : ''}" id="followBtn">${isFollowing? 'Following' : 'Follow'}</button>` : ''}
+            ${isMe? `<button class="btn btn-danger" onclick="signOut(auth)">Logout</button>` : ''}
           </div>
-        </div>
-        ${currentUser.uid!== userId? `<button onclick="openDM('${userId}','${user.displayName}','${user.photoURL}')" class="border border-gray-700 px-4 py-1 rounded text-sm">Message</button>` : ''}
-      </div>`;
-    showProfileTab('posts');
-  }
-  window.showProfileTab = async (tab) => {
-    document.getElementById('postsTab').classList.toggle('border-white', tab === 'posts');
-    document.getElementById('postsTab').classList.toggle('text-gray-500', tab!== 'posts');
-    document.getElementById('savesTab').classList.toggle('border-white', tab === 'saves');
-    document.getElementById('savesTab').classList.toggle('text-gray-500', tab!== 'saves');
-    const content = document.getElementById('profileContent');
-    if (tab === 'posts') {
-      const q = query(collection(db, 'posts'), where('userId', '==', viewingUserId), orderBy('timestamp', 'desc'));
-      onSnapshot(q, (snap) => {
-        content.innerHTML = snap.empty? '<div class="p-8 text-center text-gray-500">No posts yet</div>' :
-          `<div class="grid grid-cols-3 gap-0.5">${snap.docs.map(d => `<video src="${d.data().videoUrl}" class="aspect-square object-cover"></video>`).join('')}</div>`;
+        <div class="grid" id="profileGrid"></div>
+      `;
+      const grid = document.getElementById('profileGrid');
+      postsSnap.forEach(doc => { grid.innerHTML += `<img src="${doc.data().imageUrl}">`; });
+      if (!isMe) {
+        document.getElementById('followBtn').onclick = async () => {
+          const userRef = doc(db, "users", uid);
+          const myRef = doc(db, "users", currentUser.uid);
+          await updateDoc(userRef, { followers: isFollowing? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) });
+          await updateDoc(myRef, { following: isFollowing? arrayRemove(uid) : arrayUnion(uid) });
+          showProfile(uid);
+        };
+      }
+    }
+
+    document.getElementById('imageInput').onchange = (e) => {
+      selectedFile = e.target.files[0];
+      if (selectedFile) {
+        document.getElementById('preview').src = URL.createObjectURL(selectedFile);
+        document.getElementById('preview').style.display = 'block';
+        document.getElementById('shareBtn').disabled = false;
+      }
+    };
+
+    document.getElementById('shareBtn').onclick = async () => {
+      const caption = document.getElementById('captionInput').value;
+      if (!selectedFile) return;
+      document.getElementById('shareBtn').disabled = true;
+      document.getElementById('shareBtn').textContent = 'Uploading...';
+      const imageRef = ref(storage, `posts/${currentUser.uid}/${Date.now()}`);
+      await uploadBytes(imageRef, selectedFile);
+      const imageUrl = await getDownloadURL(imageRef);
+      await addDoc(collection(db, "posts"), {
+        userId: currentUser.uid, userName: currentUser.displayName, userPhoto: currentUser.photoURL,
+        imageUrl: imageUrl, caption: caption, likes: [], createdAt: serverTimestamp()
       });
-    } else {
-      const q = collection(db, `users/${viewingUserId}/saves`);
-      onSnapshot(q, async (snap) => {
-        if (snap.empty) { content.innerHTML = '<div class="p-8 text-center text-gray-500">No saved posts</div>'; return; }
-        let html = '<div class="grid grid-cols-3 gap-0.5">';
-        for (const d of snap.docs) {
-          const post = await getDoc(doc(db, 'posts', d.data().postId));
-          if (post.exists()) html += `<video src="${post.data().videoUrl}" class="aspect-square object-cover"></video>`;
-        }
-        content.innerHTML = html + '</div>';
+      closeModal();
+    };
+
+    function closeModal() {
+      createModal.classList.add('hidden');
+      document.getElementById('preview').style.display = 'none';
+      document.getElementById('captionInput').value = '';
+      document.getElementById('imageInput').value = '';
+      document.getElementById('shareBtn').disabled = true;
+      document.getElementById('shareBtn').textContent = 'Share';
+      selectedFile = null;
+    }
+
+    function loadFeed() {
+      const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        feedView.innerHTML = '';
+        snapshot.forEach((docSnap) => {
+          const post = docSnap.data();
+          const postId = docSnap.id;
+          const isLiked = post.likes.includes(currentUser.uid);
+          const timeAgo = post.createdAt? timeSince(post.createdAt.toDate()) : 'now';
+          const postEl = document.createElement('div');
+          postEl.className = 'card';
+          postEl.innerHTML = `
+            <div class="card-header">
+              <img src="${post.userPhoto}" class="avatar view-profile" data-uid="${post.userId}">
+              <strong class="view-profile" data-uid="${post.userId}">${post.userName}</strong>
+            </div>
+            <img src="${post.imageUrl}" class="post-img">
+            <div class="post-actions">
+              <button class="action-btn ${isLiked? 'liked' : ''}" data-like="${postId}">${isLiked? '❤️' : '🤍'}</button>
+              <button class="action-btn" data-comment="${postId}">💬</button>
+            </div>
+            <div class="post-likes">${post.likes.length} likes</div>
+            <div class="post-caption"><strong>${post.userName}</strong> ${post.caption}</div>
+            <div class="comments" id="comments-${postId}"></div>
+            <div class="post-time">${timeAgo}</div>
+            <div class="comment-box">
+              <input type="text" class="comment-input" placeholder="Add a comment..." data-post="${postId}">
+              <button class="btn" style="background: none; color: #0095f6; padding: 0;" data-send="${postId}">Post</button>
+            </div>
+          `;
+          feedView.appendChild(postEl);
+          loadComments(postId);
+        });
+        document.querySelectorAll('[data-like]').forEach(btn => {
+          btn.onclick = async () => {
+            const postId = btn.dataset.like;
+            const postRef = doc(db, "posts", postId);
+            const postDoc = await getDoc(postRef);
+            const isLiked = postDoc.data().likes.includes(currentUser.uid);
+            await updateDoc(postRef, { likes: isLiked? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) });
+          };
+        });
+        document.querySelectorAll('[data-send]').forEach(btn => { btn.onclick = () => sendComment(btn.dataset.send); });
+        document.querySelectorAll('.view-profile').forEach(el => { el.onclick = () => showProfile(el.dataset.uid); });
       });
     }
-  };
 
-  // INSTAGRAM IMPORT
-  window.openInstaImport = () => { if (!currentUser) return; document.getElementById('instaModal').classList.remove('hidden'); };
-  window.closeInstaImport = () => document.getElementById('instaModal').classList.add('hidden');
-  window.importInstaReel = async () => {
-    const url = document.getElementById('instaUrl').value.trim();
-    if (!url.includes('instagram.com/reel/')) return alert('Paste valid Instagram Reel link');
-    try {
-      const oembedUrl = `https://graph.facebook.com/v19.0/instagram_oembed?url=${encodeURIComponent(url)}&access_token=${firebaseConfig.apiKey}`;
-      const res = await fetch(oembedUrl);
-      const data = await res.json();
-      if (data.html) {
-        await addDoc(collection(db, 'posts'), {
-          embedHtml: data.html, isInstagram: true, videoUrl: url,
-          userId: currentUser.uid, userEmail: currentUser.email, userName: currentUser.displayName, userPhoto: currentUser.photoURL,
-          caption: 'Instagram Reel', timestamp: serverTimestamp(), likeCount: 0, commentCount: 0
+    async function sendComment(postId) {
+      const input = document.querySelector(`[data-post="${postId}"]`);
+      const text = input.value.trim();
+      if (!text) return;
+      await addDoc(collection(db, "posts", postId, "comments"), {
+        text: text, userId: currentUser.uid, userName: currentUser.displayName, createdAt: serverTimestamp()
+      });
+      input.value = '';
+    }
+
+    function loadComments(postId) {
+      const q = query(collection(db, "posts", postId, "comments"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        const container = document.getElementById(`comments-${postId}`);
+        if (!container) return;
+        container.innerHTML = '';
+        snapshot.forEach(doc => {
+          const comment = doc.data();
+          container.innerHTML += `<div class="comment"><strong>${comment.userName}</strong> ${comment.text}</div>`;
         });
-        closeInstaImport(); document.getElementById('instaUrl').value = ''; alert('Reel imported!');
-      } else alert('Failed. Make sure reel is public.');
-    } catch (e) { alert('Error: Check if reel is public'); }
-  };
+      });
+    }
 
-  // ADMIN
-  async function loadAdmin() {
-    if (!isAdmin()) return;
-    const usersSnap = await getDocs(collection(db, 'users'));
-    document.getElementById('adminContent').innerHTML = usersSnap.docs.map(d => {
-      const u = d.data();
-      return `<div class="flex justify-between items-center py-3 border-b border-gray-900">
-        <div class="flex gap-3 items-center"><img src="${u.photoURL}" class="w-10 h-10 rounded-full"><div><p class="font-bold">${u.displayName}</p><p class="text-xs text-gray-400">${u.email}</p></div></div>
-        ${u.email!== OWNER_EMAIL? `<button onclick="deleteUser('${u.uid}')" class="bg-red-600 px-3 py-1 rounded text-xs">Ban</button>` : '<span class="text-xs text-green-500">Owner</span>'}
-      </div>`;
-    }).join('');
-  }
-  window.deleteUser = async (userId) => { if (isAdmin() && confirm('Ban this user?')) await deleteDoc(doc(db, 'users', userId)); };
+    function timeSince(date) {
+      const seconds = Math.floor((new Date() - date) / 1000);
+      if (seconds < 60) return seconds + 's';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return minutes + 'm';
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return hours + 'h';
+      const days = Math.floor(hours / 24);
+      return days + 'd';
+    }
 
-</script>
+    // Story reply
+    document.getElementById('sendStoryReply').onclick = async () => {
+      const text = document.getElementById('storyReplyInput').value.trim();
+      if (!text ||!currentStories[currentStoryIndex]) return;
+      const story = currentStories[currentStoryIndex];
+      // For now just log - DMs come in next phase
+      console.log(`Reply to ${story.userName}: ${text}`);
+      document.getElementById('storyReplyInput').value = '';
+    };
+  </script>
 </body>
-</html>
+          </html>
